@@ -152,7 +152,7 @@ public class InfraStack extends Stack {
         lambdaRole.addToPolicy(logGroupStatement);
 
         Function bedrockIDPFunction = Function.Builder.create(this, "BedrockIDPFunction")
-                .runtime(Runtime.JAVA_21)
+                .runtime(Runtime.JAVA_25)
                 .architecture(Architecture.X86_64)
                 .handler("com.amazonaws.lambda.ExtractIDPFunction")
                 .memorySize(1024)
