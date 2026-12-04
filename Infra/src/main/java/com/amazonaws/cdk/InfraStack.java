@@ -5,9 +5,10 @@
 
 package com.amazonaws.cdk;
 
-import io.github.cdklabs.cdknag.NagPackSuppression;
-import io.github.cdklabs.cdknag.NagSuppressions;
 import software.amazon.awscdk.*;
+import software.constructs.IConstruct;
+import software.amazon.awscdk.Validations;
+import software.amazon.awscdk.Acknowledgment;
 import software.amazon.awscdk.services.dynamodb.*;
 import software.amazon.awscdk.services.iam.*;
 import software.amazon.awscdk.services.kms.Key;
@@ -244,21 +245,18 @@ public class InfraStack extends Stack {
         }
 
         //CDK NAG Suppression's
-        NagSuppressions.addResourceSuppressionsByPath(this, "/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource",
-                List.of(NagPackSuppression.builder()
-                                .id("AwsSolutions-IAM4")
-                                .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                .appliesTo(List.of("Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"))
-                                .build(),
-                        NagPackSuppression.builder()
-                                .id("AwsSolutions-IAM5")
-                                .reason("Internal CDK lambda needed to apply bucket notification configurations")
-                                .appliesTo(List.of("Resource::*"))
-                                .build()));
+        acknowledge("/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource", "AwsSolutions-IAM4[Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]", "Internal CDK lambda needed to apply bucket notification configurations");
+        acknowledge("/InfraStack/BucketNotificationsHandler050a0587b7544547bf325f094a3db834/Role/Resource", "AwsSolutions-IAM5[Resource::*]", "Internal CDK lambda needed to apply bucket notification configurations");
 
-        NagSuppressions.addStackSuppressions(this, List.of(NagPackSuppression.builder()
-                .id("AwsSolutions-IAM5")
-                .reason("Lambda needs access to create Log group and put log events which require *. Resources have to be '*' to make sure all models are accessible for bedrock:Invoke.")
-                .build()));
+        Validations.of(this).acknowledge(Acknowledgment.builder().id("AwsSolutions-IAM5").reason("Lambda needs access to create Log group and put log events which require *. Resources have to be '*' to make sure all models are accessible for bedrock:Invoke.").build());
+    }
+
+    // cdk-nag v3 removed NagSuppressions: acknowledge findings through CDK's Validations API.
+    private void acknowledge(String path, String id, String reason) {
+        IConstruct target = getNode().findAll().stream()
+                .filter(c -> ("/" + c.getNode().getPath()).equals(path))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Suppression path \"" + path + "\" did not match any resource"));
+        Validations.of(target).acknowledge(Acknowledgment.builder().id(id).reason(reason).build());
     }
 }
