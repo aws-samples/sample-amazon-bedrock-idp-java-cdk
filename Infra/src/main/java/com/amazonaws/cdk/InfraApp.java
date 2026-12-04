@@ -8,14 +8,14 @@ package com.amazonaws.cdk;
 import io.github.cdklabs.cdknag.AwsSolutionsChecks;
 import io.github.cdklabs.cdknag.NagPackProps;
 import software.amazon.awscdk.App;
-import software.amazon.awscdk.Aspects;
+import software.amazon.awscdk.Validations;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.StackProps;
 
 public class InfraApp {
     public static void main(final String[] args) {
         App app = new App();
-        Aspects.of(app).add(new AwsSolutionsChecks(NagPackProps.builder()
+        Validations.of(app).addPlugins(new AwsSolutionsChecks(app, NagPackProps.builder()
                 .verbose(true)
                 .build()));
         new InfraStack(app, "InfraStack", StackProps.builder()
